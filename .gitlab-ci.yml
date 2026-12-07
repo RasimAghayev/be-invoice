@@ -1,7 +1,39 @@
 stages:
-  - validate
+  - test
+  - lint
+  - audit
 
-validate:
-  image: alpine:3.20
+variables:
+  COMPOSER_CACHE_DIR: "/tmp/composer-cache"
+
+.default-before-script: &default-before-script
+  - apt-get update && apt-get install -y git unzip libsqlite3-dev
+  - docker-php-ext-install pdo_sqlite
+  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+  - composer install --no-interaction --prefer-dist --no-progress
+
+test:
+  stage: test
+  image: php:8.5-cli
+  before_script: *default-before-script
   script:
-    - echo CI_VALIDATION_OK
+    - php -r "file_exists('.env') || copy('.env.example', '.env');"
+    - php artisan key:generate
+    - mkdir -p database
+    - touch database/database.sqlite
+    - chmod -R 777 storage bootstrap/cache
+    - php artisan test --colors=always
+
+lint:
+  stage: lint
+  image: php:8.5-cli
+  before_script: *default-before-script
+  script:
+    - vendor/bin/pint --test
+
+audit-dependencies:
+  stage: audit
+  image: php:8.5-cli
+  before_script: *default-before-script
+  script:
+    - composer audit --no-interaction
