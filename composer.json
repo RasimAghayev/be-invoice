@@ -6,7 +6,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.5.12",
-        "laravel/framework": "^12.0",
+        "laravel/framework": "^13.49",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0"
     },
@@ -16,7 +16,7 @@
         "laravel/sail": "^1.30",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.0",
+        "phpunit/phpunit": "^13.5",
         "spatie/laravel-ignition": "^2.12"
     },
     "autoload": {
